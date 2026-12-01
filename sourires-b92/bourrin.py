@@ -1,54 +1,57 @@
 # "Bourrin" effort reel for Boulogne 92, cut on the beat of the user's track (91.5 BPM, drop at 15.81 s).
 import subprocess, os, math
 from stats import stats
+from faces import main_face
 TM,TS=0.40,0.32  # target mean luma and saturation for every shot
 B=60/91.5; M0=10.56; FPS=30; os.makedirs('bclips',exist_ok=True)
 E='eff/'
 # (file, src_t, beats, speed, zoom, cx, cy, rot, grade)
 S=[
- ('C4702_0.mov',0.5,2,.5,1.0,.5,.5,0,'slog'),
- ('C4569_0.mp4',2.8,2,.5,1.6,.45,.40,0,'slog'),
- ('FX3020260305_9593_15.mp4',4.0,2,.5,1.3,.5,.45,0,'slog'),
- ('C4574_0.mov',1.0,2,1,1.2,.5,.45,0,'slog'),
+ # (file, src_t, beats, speed, zoom, cx, cy, rot, grade, auto_face)
+ ('C4702_0.mov',0.5,2,.5,1.0,.5,.5,0,'slog',0),
+ ('C4569_0.mp4',2.8,2,.5,1.6,.5,.4,0,'slog',1),
+ ('FX3020260305_9593_15.mp4',4.0,2,.5,1.3,.5,.45,0,'slog',1),
+ ('C4574_0.mov',1.0,2,1,1.2,.5,.45,0,'slog',1),
  # DROP
- ('C5060_1.mp4',8.4,1,1,1.0,.45,.5,0,'rec'),
- ('C4660_5.mov',8.0,1,1,1.5,.5,.42,0,'slog'),
- ('C5026_10.mp4',4.2,1,1,1.0,.35,.5,0,'rec'),
- ('C4722_8.mp4',1.0,1,1,1.3,.5,.5,2,'slog'),
- ('C4995_1.mp4',2.0,1,1,1.0,.45,.5,0,'rec'),
- ('C4728_80.mov',2.0,1,1,1.6,.5,.64,0,'slog'),
- ('C5025_3.mp4',4.8,1,1,1.0,.4,.5,0,'rec'),
- ('C4660_5.mov',4.5,1,1,1.5,.5,.42,0,'slog'),
+ ('C5060_1.mp4',8.4,1,1,1.0,.5,.5,0,'rec',1),
+ ('C4660_5.mov',4.5,1,1,1.5,.5,.42,0,'slog',1),
+ ('C5026_10.mp4',4.2,1,1,1.0,.5,.5,0,'rec',1),
+ ('C4722_8.mp4',1.0,1,1,1.3,.5,.5,2,'slog',1),
+ ('C4995_1.mp4',2.0,1,1,1.0,.5,.5,0,'rec',1),
+ ('C4728_80.mov',2.0,1,1,1.6,.5,.55,0,'slog',1),
+ ('C5025_3.mp4',4.8,1,1,1.0,.5,.5,0,'rec',1),
+ ('C4693_10.mp4',8.5,1,1,1.1,.5,.5,2,'slog',1),
  # half-beat rush
- ('C5028_20.mp4',4.5,.5,1,1.0,.5,.5,0,'rec'),
- ('C4561_0.mov',1.0,.5,1,1.6,.5,.35,0,'slog'),
- ('C5067_13.mp4',5.0,.5,1,1.0,.5,.45,0,'rec'),
- ('C4636_20.mov',2.0,.5,1,1.3,.4,.55,0,'slog'),
- ('C4852_13.mp4',5.0,.5,1,1.0,.5,.5,0,'slog'),
- ('C4569_0.mp4',10.2,.5,1,1.7,.45,.40,0,'slog'),
- ('C5060_1.mp4',2.0,.5,1,1.0,.3,.5,0,'rec'),
- ('C4660_5.mov',11.5,.5,1,1.5,.5,.42,0,'slog'),
+ ('C5028_20.mp4',4.5,.5,1,1.0,.5,.5,0,'rec',1),
+ ('C4561_0.mov',1.0,.5,1,1.6,.5,.35,0,'slog',1),
+ ('C5067_13.mp4',5.0,.5,1,1.0,.5,.45,0,'rec',0),
+ ('C4636_20.mov',2.0,.5,1,1.3,.4,.55,0,'slog',1),
+ ('C4852_13.mp4',5.0,.5,1,1.0,.5,.5,0,'slog',1),
+ ('C4601_2.mp4',0.5,.5,1,1.5,.5,.5,0,'slog',1),
+ ('C4668_6.mp4',3.0,1,1,1.5,.5,.5,0,'slog',1),
  # break: slow-mo face
- ('C4561_0.mov',2.0,2,.4,1.8,.5,.30,0,'slog'),
- ('C4574_0.mov',5.0,1,1,1.3,.5,.45,0,'slog'),
- ('C5069_14.mp4',3.0,1,1,1.0,.5,.5,0,'rec'),
+ ('C4608_12.mp4',6.0,2,.4,1.7,.5,.4,0,'slog',1),
  # relaunch
- ('C5067_13.mp4',1.5,1,1,1.0,.3,.45,0,'rec'),
- ('C4722_8.mp4',9.5,1,1,1.2,.5,.5,2,'slog'),
- ('C5060_1.mp4',9.0,1,1,1.0,.6,.5,0,'rec'),
- ('C4728_80.mov',6.0,1,1,1.6,.5,.64,0,'slog'),
- ('C5028_20.mp4',6.5,1,1,1.0,.3,.5,0,'rec'),
- ('C4693_10.mp4',8.5,1,1,1.1,.5,.5,2,'slog'),
- ('C4995_1.mp4',6.0,1,1,1.0,.4,.5,0,'rec'),
- ('C5069_14.mp4',5.5,1,1,1.0,.5,.5,0,'rec'),
+ ('C5065_34.mp4',5.0,2,1,1.0,.5,.5,0,'rec',1),
+ ('C4597_4.mp4',3.0,2,1,1.3,.5,.5,0,'slog',1),
+ ('C5069_14.mp4',4.5,2,1,1.0,.5,.5,0,'rec',1),
+ ('C4714_32.mov',3.5,2,1,1.2,.5,.55,0,'slog',1),
  # exhausted ending
- ('C4714_32.mov',3.5,2,1,1.2,.5,.55,0,'slog'),
- ('C4654_0.mov',1.5,2,1,1.3,.45,.30,0,'slog'),
+ ('C4674_24.mov',0.5,3,1,1.4,.5,.4,0,'slog',1),
+ ('C4654_0.mov',1.5,3,1,1.3,.45,.22,0,'slog',0),
 ]
 cum=0; files=[]
-for i,(f,t,beats,sp,z,cx,cy,rot,g) in enumerate(S):
+for i,(f,t,beats,sp,z,cx,cy,rot,g,auto) in enumerate(S):
     f0=round(cum*B*FPS); cum+=beats; f1=round(cum*B*FPS); nf=f1-f0
     src_d=nf/FPS+0.4
+    o=f'bclips/s{i:02d}.mp4'; REDO=os.environ.get('REDO')
+    if REDO is not None and str(i) not in REDO.split(',') and os.path.exists(o): files.append(o); continue
+    if auto:
+        r=main_face(E+f,t,max(nf/FPS*sp,0.3),rot)
+        if r and r[0][2]>=0.04 and 0.08<r[0][1]<0.85:
+            fx,fy,fh=r[0]; cx=fx; cy=fy+0.10/z
+            print(f'   shot {i} face at ({fx:.2f},{fy:.2f}) h={fh:.2f} -> centre ({cx:.2f},{cy:.2f})',flush=True)
+        else: print(f'   shot {i} no reliable face, manual centre',flush=True)
     vf=[]
     if rot: vf.append(f'transpose={rot}')
     vf.append(f"crop=w='min(iw,ih*9/16)/{z}':h='min(iw,ih*9/16)/{z}*16/9':x='max(0,min(iw-ow,{cx}*iw-ow/2))':y='max(0,min(ih-oh,{cy}*ih-oh/2))'")
@@ -79,5 +82,5 @@ for i,(f,t,beats,sp,z,cx,cy,rot,g) in enumerate(S):
 total=cum*B
 open('bclips/list.txt','w').write(''.join(f"file 's{i:02d}.mp4'\n" for i in range(len(S))))
 subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','bclips/list.txt','-ss',str(M0),'-t',f'{total:.3f}','-i','music_user.mp3',
-  '-map','0:v','-map','1:a','-c:v','copy','-af',f'afade=t=out:st={total-0.45:.3f}:d=0.45','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart','bourrin_b92.mp4'],check=True)
+  '-map','0:v','-map','1:a','-c:v','copy','-af',f'afade=t=out:st={total-0.45:.3f}:d=0.45','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart','bourrin_b92_v3.mp4'],check=True)
 print('total',total)
