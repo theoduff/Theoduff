@@ -21,12 +21,7 @@ CAP_WORLD=0.17*HULL                               # cap height in source pixels 
 TEXT_Y_WORLD=HULL_TOP+0.33*HULL                   # text sits on the bow half, clear of the rower
 def ease(x): return 1-(1-x)**2.2
 def grade(rgb):
-    y=cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY).astype(np.float32)/255
-    y=np.clip((y-0.06)/0.74,0,1)
-    dark=np.array([6,38,22],np.float32); mid=np.array([30,118,72],np.float32); white=np.array([245,250,246],np.float32)
-    y3=y[...,None]
-    g=np.where(y3<0.5, dark+(mid-dark)*(y3/0.5), mid+(white-mid)*((y3-0.5)/0.5)**1.3)
-    return np.clip(g,0,255).astype(np.uint8)
+    return rgb   # untouched: the rush's own natural colours
 dec=subprocess.Popen(['ffmpeg','-v','error','-ss',str(T0),'-i',SRC,'-t',str(DUR),'-vf',f'fps={FPS},format=rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
     '-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-shortest','-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p',
@@ -49,7 +44,7 @@ for k in range(n):
     tx=int((CX-x0)*s-GAPC*scale); ty=int((TEXT_Y_WORLD-y0)*s-th/2)
     img=Image.fromarray(out); sh=Image.new('L',img.size,0); sh.paste(m,(tx+int(6*scale*4),ty+int(8*scale*4)))
     from PIL import ImageFilter
-    img.paste((0,25,12),(0,0),sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.45)))
+    img.paste((0,0,0),(0,0),sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.45)))
     img.paste((255,255,255),(tx,ty),m)
     enc.stdin.write(np.asarray(img).tobytes())
 enc.stdin.close(); enc.wait(); dec.kill(); print('frames',k+1)
