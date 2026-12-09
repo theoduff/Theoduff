@@ -10,15 +10,20 @@ FONT=ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf',
 def word_layer():
     # "L" and "FE" with a gap where the boat sits, rendered once at high res
     d=ImageDraw.Draw(Image.new('L',(10,10)))
-    wl=d.textlength('L',font=FONT); wfe=d.textlength('FE',font=FONT); gap=0.62*wl
+    wl=d.textlength('L',font=FONT); wfe=d.textlength('FE',font=FONT); gap=1.15*wl
     asc,desc=FONT.getmetrics(); img=Image.new('L',(int(wl+gap+wfe)+60,asc+desc+40),0)
     dd=ImageDraw.Draw(img); dd.text((20,10),'L',font=FONT,fill=255); dd.text((20+wl+gap,10),'FE',font=FONT,fill=255)
     bb=img.getbbox(); img=img.crop(bb)
     gap_centre=(20+wl+gap/2)-bb[0]
     return img,gap_centre
 WORD,GAPC=word_layer(); WH=WORD.height
+_m=np.asarray(WORD)>128; _row=_m[WH//2]; _ink=np.nonzero(_row)[0]
+_runs=np.split(_ink,np.nonzero(np.diff(_ink)>1)[0]+1)      # ink runs on the middle row: L | F | E...
+GAPC=(_runs[0][-1]+_runs[1][0])/2; print('gap centre',GAPC,'gap px',_runs[1][0]-_runs[0][-1])
 CAP_WORLD=0.17*HULL                               # cap height in source pixels (locked to the boat)
 TEXT_Y_WORLD=HULL_TOP+0.33*HULL                   # text sits on the bow half, clear of the rower
+BX=np.load('trend2_boatx.npy'); KS=7
+BX=np.convolve(np.pad(BX,KS,mode='edge'),np.ones(2*KS+1)/(2*KS+1),'same')[KS:-KS]
 def ease(x): return 1-(1-x)**2.2
 def grade(rgb):
     return rgb   # untouched: the rush's own natural colours
@@ -33,7 +38,7 @@ for k in range(n):
     fr=np.frombuffer(buf,np.uint8).reshape(SH,SW,3)
     fr=cv2.copyMakeBorder(fr,PAD,PAD,0,0,cv2.BORDER_REFLECT)
     p=ease(k/(n-1)); ch=H_START+(H_END-H_START)*p; cw=ch*9/16
-    x0=CX-cw/2; y0=CY-ch/2
+    bx=BX[min(k,len(BX)-1)]; x0=bx-cw/2; y0=CY-ch/2
     M=np.float32([[W/cw,0,-x0*W/cw],[0,H/ch,-y0*H/ch]])
     out=cv2.warpAffine(fr,M,(W,H),flags=cv2.INTER_AREA if ch>H else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
     out=grade(out)
@@ -41,10 +46,8 @@ for k in range(n):
     s=H/ch; cap=CAP_WORLD*s; scale=cap/(WH*0.92)
     tw,th=max(1,int(WORD.width*scale)),max(1,int(WH*scale))
     m=WORD.resize((tw,th),Image.LANCZOS)
-    tx=int((CX-x0)*s-GAPC*scale); ty=int((TEXT_Y_WORLD-y0)*s-th/2)
-    img=Image.fromarray(out); sh=Image.new('L',img.size,0); sh.paste(m,(tx+int(6*scale*4),ty+int(8*scale*4)))
-    from PIL import ImageFilter
-    img.paste((0,0,0),(0,0),sh.filter(ImageFilter.GaussianBlur(10)).point(lambda v:int(v*0.45)))
+    tx=int(round((bx-x0)*s-GAPC*scale)); ty=int((TEXT_Y_WORLD-y0)*s-th/2)
+    img=Image.fromarray(out)
     img.paste((255,255,255),(tx,ty),m)
     enc.stdin.write(np.asarray(img).tobytes())
 enc.stdin.close(); enc.wait(); dec.kill(); print('frames',k+1)
